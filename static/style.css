@@ -1,0 +1,22 @@
+body {
+  max-width: 36em;
+  margin: 3em auto;
+  padding: 0 1em;
+  font: 18px/1.55 Georgia, "Times New Roman", serif;
+  color: #111;
+  background: #fff;
+}
+h1 { font-size: 1.6em; margin-bottom: 0.2em; }
+h2 { font-size: 1.15em; margin-top: 2em; }
+a { color: #00e; }
+a:visited { color: #551a8b; }
+nav a { margin-right: 1em; }
+.date { color: #666; font-size: 0.9em; }
+.post { margin: 1.6em 0; }
+.post p { margin: 0.2em 0; }
+blockquote { margin-left: 1em; padding-left: 1em; border-left: 3px solid #ddd; color: #444; }
+pre, code { font: 0.85em Menlo, Consolas, monospace; }
+pre { overflow-x: auto; background: #f6f6f6; padding: 0.8em; }
+img { max-width: 100%; }
+hr { border: 0; border-top: 1px solid #ccc; margin: 2.5em 0 1em; }
+footer { color: #666; font-size: 0.9em; }
