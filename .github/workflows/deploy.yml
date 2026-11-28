@@ -27,3 +27,10 @@ jobs:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Email subscribers about new posts
+        if: ${{ vars.NOTIFY_URL != '' }}
+        env:
+          NOTIFY_SECRET: ${{ secrets.NOTIFY_SECRET }}
+        run: |
+          sleep 45
+          curl --fail-with-body -sS -X POST -H "Authorization: Bearer $NOTIFY_SECRET" "${{ vars.NOTIFY_URL }}"

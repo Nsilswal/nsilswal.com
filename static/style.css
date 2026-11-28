@@ -36,6 +36,11 @@ pre, code { font: 13px Menlo, Consolas, monospace; }
 pre { overflow-x: auto; background: #f6f6f6; padding: 0.8em; }
 img { max-width: 100%; }
 
+.subscribe { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid #eee; font-size: 14px; }
+.subscribe input[type=email] { font: inherit; padding: 4px 6px; border: 1px solid #ccc; width: 220px; max-width: 60%; }
+.subscribe button { font: inherit; padding: 4px 10px; border: 1px solid #ccc; background: #f6f6f6; cursor: pointer; }
+.subscribe .hp { position: absolute; left: -9999px; }
+
 @media (max-width: 720px) {
   #menu { position: static; width: auto; text-align: left; padding: 20px 16px 0; }
   #menu ul li { display: inline; margin-right: 0.8em; }

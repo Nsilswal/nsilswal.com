@@ -33,10 +33,23 @@ def read(path):
     return meta
 
 
+def subscribe_form():
+    if not config.SUBSCRIBE_URL:
+        return ""
+    return f"""<form class="subscribe" method="post" action="{esc(config.SUBSCRIBE_URL)}">
+<label for="email">Get new posts by email:</label><br>
+<input type="email" id="email" name="email" placeholder="you@example.com" required>
+<input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Subscribe</button>
+</form>"""
+
+
 def menu(current):
     items = [("Writing", "/", "index")]
     for slug in config.PAGES:
         items.append((read(ROOT / "pages" / f"{slug}.html")["title"], f"/{slug}.html", slug))
+    if config.SUBSCRIBE_URL:
+        items.append(("Subscribe", "/subscribe.html", "subscribe"))
     lis = "\n".join(
         f'<li><a href="{u}"{" class=current" if key == current else ""}>{esc(t)}</a></li>'
         for t, u, key in items
@@ -94,7 +107,7 @@ def build():
 
     for p in posts:
         body = (f'<h1>{esc(p["title"])}</h1>\n'
-                f'<p class="date">{nice(p["date"])}</p>\n{p["body"]}')
+                f'<p class="date">{nice(p["date"])}</p>\n{p["body"]}\n{subscribe_form()}')
         (OUT / f'{p["slug"]}.html').write_text(page(p["title"], body))
 
     items = "\n".join(
@@ -104,7 +117,12 @@ def build():
         for p in posts
     )
     tagline = f"<p>{esc(config.TAGLINE)}</p>\n" if config.TAGLINE else ""
-    (OUT / "index.html").write_text(page(None, tagline + items, "index"))
+    (OUT / "index.html").write_text(page(None, tagline + items + "\n" + subscribe_form(), "index"))
+    if config.SUBSCRIBE_URL:
+        sub = ("<h1>Subscribe</h1>\n<p>One email per new post. Nothing else. "
+               "Unsubscribe any time.</p>\n" + subscribe_form() +
+               '\n<p>Or follow with <a href="/feed.xml">RSS</a>.</p>')
+        (OUT / "subscribe.html").write_text(page("Subscribe", sub, "subscribe"))
 
     for slug in config.PAGES:
         pg = read(ROOT / "pages" / f"{slug}.html")
