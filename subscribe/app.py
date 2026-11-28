@@ -27,7 +27,7 @@ app = Flask(__name__)
 
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
 NOTIFY_SECRET = os.environ.get("NOTIFY_SECRET", "")
-FROM_EMAIL = os.environ.get("FROM_EMAIL", "Nirvan Silswal <posts@nsilswal.com>")
+FROM_EMAIL = os.environ.get("FROM_EMAIL", "Nirvan Silswal <posts@email.nsilswal.com>")
 BASE_URL = os.environ.get("BASE_URL", "").rstrip("/")
 SITE_URL = os.environ.get("SITE_URL", "https://nsilswal.com").rstrip("/")
 DB_PATH = os.environ.get("DB_PATH", "/data/subscribers.db")
