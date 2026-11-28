@@ -1,0 +1,30 @@
+{
+  "name": "site-preview",
+  "displayName": "Site Preview",
+  "description": "Live side-by-side preview for nsilswal.com posts and pages.",
+  "version": "0.1.0",
+  "publisher": "nsilswal",
+  "license": "MIT",
+  "repository": "https://github.com/Nsilswal/nsilswal.com",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": ["workspaceContains:dev.py"],
+  "contributes": {
+    "commands": [
+      { "command": "sitePreview.open", "title": "Site: Open Preview", "icon": "$(open-preview)" },
+      { "command": "sitePreview.stop", "title": "Site: Stop Preview Server" }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "sitePreview.open",
+          "when": "resourcePath =~ /(posts|drafts|pages|static)\\/[^\\/]+$/ || resourceFilename == config.py",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      { "command": "sitePreview.open", "key": "cmd+shift+v", "when": "resourcePath =~ /(posts|drafts|pages)\\/[^\\/]+\\.html$/" }
+    ]
+  }
+}
