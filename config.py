@@ -1,9 +1,13 @@
-# Edit these. Everything else is generated from posts/.
+# Edit these. Everything else is generated from posts/ and pages/.
 NAME = "Nirvan Silswal"
 TAGLINE = ""  # one plain sentence about you, or leave empty
 SITE_URL = "https://nsilswal.com"
 
-# (label, url). Uncomment and fill in the ones you use. Order is display order.
+# Menu order. Each name is a file in pages/ (pages/about.html -> "about").
+# "Writing" (the front page) is always first.
+PAGES = ["about"]
+
+# (label, url). Shown at the bottom of the menu. Uncomment the ones you use.
 LINKS = [
     # ("Email", "mailto:you@example.com"),
     ("GitHub", "https://github.com/Nsilswal"),
