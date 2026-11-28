@@ -131,10 +131,9 @@ def build():
     tagline = f"<p>{esc(config.TAGLINE)}</p>\n" if config.TAGLINE else ""
     (OUT / "index.html").write_text(page(None, tagline + items + "\n" + subscribe_form(), "index"))
     if config.SUBSCRIBE_URL:
-        sub = ("<h1>Subscribe</h1>\n<p>One email per new post. Nothing else. "
-               "Unsubscribe any time.</p>\n" + subscribe_form() +
-               '\n<p>Or follow with <a href="/feed.xml">RSS</a>.</p>')
-        (OUT / "subscribe.html").write_text(page("Subscribe", sub, "subscribe"))
+        pg = read(ROOT / "pages" / "subscribe.html")
+        body = f'<h1>{esc(pg["title"])}</h1>\n' + pg["body"].replace("<!-- subscribe-form -->", subscribe_form())
+        (OUT / "subscribe.html").write_text(page(pg["title"], body, "subscribe"))
 
     for slug in config.PAGES:
         pg = read(ROOT / "pages" / f"{slug}.html")

@@ -1,0 +1,6 @@
+{
+  "files.exclude": {
+    "site": true,
+    "**/__pycache__": true
+  }
+}
