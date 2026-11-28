@@ -6,7 +6,8 @@ Plain HTML site. No dependencies beyond Python 3.
 - New menu section: add `pages/name.html`, then add `"name"` to `PAGES` in `config.py`.
 - Edit name and links: `config.py`.
 - Build: `python3 build.py` → output in `site/`.
-- Preview: `python3 -m http.server -d site 8000` → http://localhost:8000
+- Live preview while writing: `python3 dev.py` → http://localhost:8000 (rebuilds and reloads on save; shows `drafts/` too).
+- Drafts: put unfinished posts in `drafts/`. They are never published. Move a file to `posts/` to publish it.
 - Publish: `git push` (GitHub Actions builds and deploys).
 
 ## Email subscriptions

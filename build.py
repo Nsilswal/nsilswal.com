@@ -23,6 +23,13 @@ import config
 ROOT = Path(__file__).parent
 OUT = ROOT / "site"
 esc = html.escape
+DEV = False  # set by dev.py: include drafts/ and auto-reload the browser
+
+RELOAD_JS = """<script>
+(function(){let v=null;setInterval(()=>fetch('/__version').then(r=>r.text()).then(t=>{
+if(v&&v!==t)location.reload();v=t;}).catch(()=>{}),700);})();
+</script>
+"""
 
 
 def read(path):
@@ -83,7 +90,7 @@ def page(title, body, current=None):
 <div id="content">
 {body}
 </div>
-</body>
+{RELOAD_JS if DEV else ''}</body>
 </html>
 """
 
@@ -98,8 +105,13 @@ def build():
     shutil.copytree(ROOT / "static", OUT)
 
     posts = []
-    for path in (ROOT / "posts").glob("*.html"):
+    sources = list((ROOT / "posts").glob("*.html"))
+    if DEV:
+        sources += list((ROOT / "drafts").glob("*.html"))
+    for path in sources:
         p = read(path)
+        if path.parent.name == "drafts":
+            p["title"] = "[DRAFT] " + p["title"]
         p["slug"] = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
         p["date"] = datetime.strptime(p["date"], "%Y-%m-%d")
         posts.append(p)
@@ -146,6 +158,9 @@ def build():
 </channel></rss>
 """)
     (OUT / "CNAME").write_text("nsilswal.com\n")
+    if DEV:
+        import time
+        (OUT / "__version").write_text(str(time.time()))
     print(f"Built {len(posts)} post(s), {len(config.PAGES)} page(s) into {OUT}")
 
 
