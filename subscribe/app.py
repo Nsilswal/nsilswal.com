@@ -16,6 +16,7 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -31,6 +32,8 @@ FROM_EMAIL = os.environ.get("FROM_EMAIL", "Nirvan Silswal <posts@email.nsilswal.
 BASE_URL = os.environ.get("BASE_URL", "").rstrip("/")
 SITE_URL = os.environ.get("SITE_URL", "https://nsilswal.com").rstrip("/")
 DB_PATH = os.environ.get("DB_PATH", "/data/subscribers.db")
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
+NTFY_INCLUDE_EMAIL = os.environ.get("NTFY_INCLUDE_EMAIL") == "1"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -85,6 +88,25 @@ def send(messages):
             r.read()
 
 
+def ping_owner(event, email):
+    """Push notification to the site owner via ntfy.sh. Never blocks or fails the request."""
+    if not NTFY_TOPIC:
+        return
+    with closing(db()) as c:
+        total = c.execute("SELECT COUNT(*) FROM subscribers WHERE confirmed=1").fetchone()[0]
+    who = f" ({email})" if NTFY_INCLUDE_EMAIL else ""
+    msg = f"{event}{who}. Confirmed subscribers: {total}"
+
+    def go():
+        try:
+            req = urllib.request.Request(f"https://ntfy.sh/{NTFY_TOPIC}", data=msg.encode(), method="POST",
+                                         headers={"Title": "nsilswal.com", "Tags": "email"})
+            urllib.request.urlopen(req, timeout=10).read()
+        except Exception:
+            pass
+    threading.Thread(target=go, daemon=True).start()
+
+
 @app.post("/subscribe")
 def subscribe():
     if request.form.get("website"):  # honeypot: bots fill every field
@@ -119,8 +141,11 @@ def subscribe():
 def confirm():
     t = request.args.get("t", "")
     with closing(db()) as c, c:
+        row = c.execute("SELECT email, confirmed FROM subscribers WHERE token=?", (t,)).fetchone()
         cur = c.execute("UPDATE subscribers SET confirmed=1 WHERE token=?", (t,))
     if cur.rowcount:
+        if not row["confirmed"]:
+            ping_owner("New subscriber", row["email"])
         return page("Subscribed", "Thanks. You'll get an email when I post something new.")
     return page("Link not valid", "This link has expired or is wrong. Try subscribing again."), 404
 
@@ -129,7 +154,10 @@ def confirm():
 def unsubscribe():
     t = request.args.get("t", "")
     with closing(db()) as c, c:
+        row = c.execute("SELECT email, confirmed FROM subscribers WHERE token=?", (t,)).fetchone()
         c.execute("DELETE FROM subscribers WHERE token=?", (t,))
+    if row and row["confirmed"]:
+        ping_owner("Unsubscribed", row["email"])
     return page("Unsubscribed", "You won't get any more emails.")
 
 
